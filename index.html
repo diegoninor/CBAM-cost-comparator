@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CBAM Cost Comparator – Steel</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>CBAM Cost Comparator – Steel</h1>
+      <p>Compare the yearly CBAM cost of hot-rolled steel (CN 7208) from one supplier outside the EU.</p>
+    </header>
+
+    <main>
+      <!-- Each input id matches a field name in src/main.ts -->
+      <form id="form" autocomplete="off" novalidate>
+        <div class="buttons">
+          <button type="button" id="load-example">Load example</button>
+          <button type="button" id="clear">Clear</button>
+        </div>
+
+        <fieldset>
+          <legend>Your import</legend>
+
+          <div class="field">
+            <label for="product">Product</label>
+            <select id="product" aria-describedby="product-hint">
+              <option>Hot-rolled steel, CN 7208</option>
+            </select>
+            <p class="hint" id="product-hint">The only product in this version.</p>
+          </div>
+
+          <div class="field">
+            <label for="country">Country</label>
+            <select id="country" aria-describedby="country-hint"></select>
+            <p class="hint" id="country-hint">Where the steel is produced.</p>
+          </div>
+
+          <div class="field">
+            <label for="quantity">Steel quantity</label>
+            <div class="with-unit"><input id="quantity" inputmode="decimal" aria-describedby="quantity-hint quantity-error" /><span>t per year</span></div>
+            <p class="hint" id="quantity-hint">Tonnes you plan to buy from this supplier in the year.</p>
+            <p class="error" id="quantity-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="period">Import period</label>
+            <select id="period" aria-describedby="period-hint"></select>
+            <p class="hint" id="period-hint">Sets the mark-up, the CBAM factor and the prefilled price.</p>
+          </div>
+
+          <div class="field">
+            <label for="otherGoods">Other CBAM goods</label>
+            <div class="with-unit"><input id="otherGoods" inputmode="decimal" value="0" aria-describedby="otherGoods-hint otherGoods-error" /><span>t per year</span></div>
+            <p class="hint" id="otherGoods-hint">Everything else you import under CBAM this year. It counts towards the 50 t exemption.</p>
+            <p class="error" id="otherGoods-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="price">Certificate price</label>
+            <div class="with-unit"><input id="price" inputmode="decimal" aria-describedby="price-hint price-error" /><span>EUR</span></div>
+            <p class="hint" id="price-hint"></p>
+            <p class="error" id="price-error"></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Verified data <small>optional, unlocks option B</small></legend>
+
+          <div class="field">
+            <label for="emissionsToday">Supplier emissions today</label>
+            <div class="with-unit"><input id="emissionsToday" inputmode="decimal" aria-describedby="emissionsToday-hint emissionsToday-error" /><span>tCO2e/t</span></div>
+            <p class="hint" id="emissionsToday-hint">Real emissions per tonne of steel. Leave blank to see the highest value that still pays off.</p>
+            <p class="error" id="emissionsToday-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="fee">Verification fee</label>
+            <div class="with-unit"><input id="fee" inputmode="decimal" aria-describedby="fee-hint fee-error" /><span>EUR per year</span></div>
+            <p class="hint" id="fee-hint">Yearly cost of having the supplier's data verified. Also used for option C.</p>
+            <p class="error" id="fee-error"></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Lower-carbon steel <small>optional, unlocks option C with the fee</small></legend>
+
+          <div class="field">
+            <label for="emissionsReduced">Supplier emissions after reduction</label>
+            <div class="with-unit"><input id="emissionsReduced" inputmode="decimal" aria-describedby="emissionsReduced-hint emissionsReduced-error" /><span>tCO2e/t</span></div>
+            <p class="hint" id="emissionsReduced-hint">Emissions per tonne of the supplier's lower-carbon steel.</p>
+            <p class="error" id="emissionsReduced-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="premium">Green premium</label>
+            <div class="with-unit"><input id="premium" inputmode="decimal" aria-describedby="premium-hint premium-error" /><span>EUR per t of steel</span></div>
+            <p class="hint" id="premium-hint">Extra price the supplier charges for the lower-carbon steel.</p>
+            <p class="error" id="premium-error"></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Supplier's own adjustment <small>optional, more precise</small></legend>
+
+          <div class="field">
+            <label for="adjustmentB">Free allocation adjustment for B</label>
+            <div class="with-unit"><input id="adjustmentB" inputmode="decimal" aria-describedby="adjustmentB-hint adjustmentB-error" /><span>tCO2e/t</span></div>
+            <p class="hint" id="adjustmentB-hint">Emissions per tonne that need no certificate, for today's steel. Blank uses the standard figure.</p>
+            <p class="error" id="adjustmentB-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="adjustmentC">Free allocation adjustment for C</label>
+            <div class="with-unit"><input id="adjustmentC" inputmode="decimal" aria-describedby="adjustmentC-hint adjustmentC-error" /><span>tCO2e/t</span></div>
+            <p class="hint" id="adjustmentC-hint">The same figure for the lower-carbon steel.</p>
+            <p class="error" id="adjustmentC-error"></p>
+          </div>
+        </fieldset>
+      </form>
+
+      <div id="results-column">
+        <p id="message" role="status"></p>
+
+        <div id="results" hidden>
+          <div id="summary" aria-live="polite"></div>
+          <section id="cost-table"></section>
+          <section id="insights"></section>
+
+          <section>
+            <h2>Total cost by quantity</h2>
+            <div id="chart"></div>
+            <details>
+              <summary>Chart data as a table</summary>
+              <div id="chart-table" class="scroll"></div>
+            </details>
+          </section>
+
+          <section>
+            <details>
+              <summary>How this was calculated</summary>
+              <div id="steps"></div>
+            </details>
+            <details>
+              <summary>Regulatory data and sources</summary>
+              <div id="sources" class="scroll"></div>
+            </details>
+          </section>
+        </div>
+
+        <footer>
+          <p>Not included: carbon price paid abroad, precursor calculations.</p>
+          <p><strong>Estimate for decision support. Not legal or tax advice.</strong></p>
+        </footer>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
