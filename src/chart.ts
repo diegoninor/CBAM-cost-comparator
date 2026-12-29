@@ -45,7 +45,8 @@ function crossings(input: Inputs, r: Results): Marker[] {
 }
 
 export function drawChart(container: HTMLElement, input: Inputs, r: Results): void {
-  const width = Math.max(280, container.clientWidth);
+  // 2 px less, for the border around the chart
+  const width = Math.max(280, container.clientWidth - 2);
   const plotRight = width - MARGIN.right;
   const plotBottom = HEIGHT - MARGIN.bottom;
 
